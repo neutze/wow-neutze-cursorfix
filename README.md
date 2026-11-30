@@ -5,6 +5,8 @@ mouselook on, and off again one frame later.
 
 - **Key Bindings > AddOns > Neutze's Cursor Fix > Fix cursor**: no key is set; pick your own.
 - **After every loading screen** it runs by itself. `/cursor auto` switches that off and on.
-- `/cursor` fixes it right now.
+- **After a cinematic or movie** it runs by itself too. `/cursor cinematic` switches that.
+- **Stuck-cursor watch:** when the camera keeps turning with the mouse for a second while no mouse button is held, it lets go by itself and says so in chat. `/cursor watch` switches it, `/cursor delay <seconds>` sets the wait, `/cursor tell` switches the chat line.
+- `/cursor` fixes it right now, even when the game still thinks a mouse button is held. `/cursor status` shows every switch.
 
 Works on its own; it needs no other Neutze add-on.

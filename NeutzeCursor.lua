@@ -1,22 +1,44 @@
 -- Neutze's Cursor Fix: brings the mouse cursor back when it is stuck or has vanished. It switches mouselook on and
 -- straight off again one frame later, which makes the game take the mouse back (the "cursorfix" macro, Johannes).
 --  * Key Bindings > AddOns > Neutze's Cursor Fix > "Fix cursor": no key is set, pick your own.
---  * By itself after every loading screen (on by default; /cursor auto to switch).
+--  * By itself after every loading screen and every cinematic (each on by default).
+--  * Watch: when the game is turning the camera with the mouse but no mouse button is held (the cursor is stuck),
+--    it lets go by itself after a moment (on by default; /cursor watch to switch).
 --  * /cursor: fix it now.
 local PREFIX = "|cff66ccffNeutze's Cursor Fix|r: "
 
 BINDING_HEADER_NEUTZECURSOR = "Neutze's Cursor Fix"
 BINDING_NAME_NEUTZECURSOR_FIX = "Fix cursor"
 
+local DEFAULTS = {
+  auto = true,        -- fix after every loading screen
+  cinematic = true,   -- fix after a cinematic or movie ends
+  watch = true,       -- let go of a stuck mouselook (camera turning with no button held)
+  watchDelay = 1.0,   -- seconds a stuck mouselook may last before the watch lets go
+  tell = true,        -- say in chat when the watch had to fix the cursor
+}
+
 local function DB()
   NeutzeCursorDB = NeutzeCursorDB or {}
-  if NeutzeCursorDB.auto == nil then NeutzeCursorDB.auto = true end
-  return NeutzeCursorDB
+  local db = NeutzeCursorDB
+  for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
+  db.seen = db.seen or {}
+  return db
 end
 
--- Not while a mouse button is held: that would end the camera turn you are doing.
-function NeutzeCursor_Fix()
-  if IsMouseButtonDown and IsMouseButtonDown() then return end
+local function AnyButtonDown()
+  return IsMouseButtonDown and IsMouseButtonDown() and true or false
+end
+
+-- The fix itself. "auto" is a fix nobody asked for at that moment: it waits while a mouse button is held, so it never
+-- ends a camera turn you are doing. A fix you ask for (/cursor or the key) always runs: when the cursor is stuck the
+-- game can still believe a button is held, and that must not block it.
+function NeutzeCursor_Fix(auto)
+  if auto and AnyButtonDown() then return end
+  if IsMouselooking and IsMouselooking() then
+    MouselookStop()
+    return
+  end
   MouselookStart()
   C_Timer.After(0, function() MouselookStop() end)
 end
@@ -25,9 +47,47 @@ end
 -- account only, and an add-on others install must never delete their macros or unbind their keys (review, 2026-11-29).
 
 local ev = CreateFrame("Frame")
+ev:RegisterEvent("PLAYER_LOGIN")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
-ev:SetScript("OnEvent", function()
-  if DB().auto then C_Timer.After(0.5, NeutzeCursor_Fix) end
+ev:RegisterEvent("CINEMATIC_STOP")
+pcall(ev.RegisterEvent, ev, "STOP_MOVIE")
+ev:SetScript("OnEvent", function(_, event)
+  local db = DB()
+  if event == "PLAYER_LOGIN" then
+    -- Which characters load the add-on, and when last: lets us check "is it on for every character".
+    local name, realm
+    if UnitFullName then name, realm = UnitFullName("player") end
+    name = name or UnitName("player")
+    realm = realm or (GetRealmName and GetRealmName()) or "?"
+    db.seen[(name or "?") .. "-" .. realm] = date("%Y-%m-%d %H:%M")
+  elseif event == "PLAYER_ENTERING_WORLD" then
+    if db.auto then C_Timer.After(0.5, function() NeutzeCursor_Fix(true) end) end
+  elseif db.cinematic then
+    C_Timer.After(0.5, function() NeutzeCursor_Fix(true) end)
+  end
+end)
+
+-- The watch: mouselook on with no mouse button held is the stuck cursor (the camera follows the mouse and the pointer is
+-- gone). After watchDelay seconds of that it lets go. Checked five times a second, nothing else.
+local stuckSince, elapsed = nil, 0
+ev:SetScript("OnUpdate", function(_, dt)
+  elapsed = elapsed + dt
+  if elapsed < 0.2 then return end
+  elapsed = 0
+  local db = NeutzeCursorDB
+  if not (db and db.watch) or not IsMouselooking then stuckSince = nil; return end
+  if IsMouselooking() and not AnyButtonDown() then
+    local now = GetTime()
+    if not stuckSince then
+      stuckSince = now
+    elseif now - stuckSince >= (tonumber(db.watchDelay) or 1) then
+      stuckSince = nil
+      MouselookStop()
+      if db.tell then print(PREFIX .. "the cursor was stuck; fixed it.") end
+    end
+  else
+    stuckSince = nil
+  end
 end)
 
 -- A page below "Neutze's" in the options when Neutze's Core is installed (Cursor Fix itself does not need it).
@@ -43,28 +103,45 @@ if NeutzePantry and NeutzePantry.AddSubPage then
     local s = self:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     s:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8); s:SetWidth(560); s:SetJustifyH("LEFT")
     s:SetText("Brings a stuck or vanished mouse cursor back. Type /cursor, or set a key in Key Bindings > AddOns > Neutze's Cursor Fix (no key is set for you).")
-    local cb = CreateFrame("CheckButton", nil, self, "InterfaceOptionsCheckButtonTemplate")
-    cb:SetPoint("TOPLEFT", s, "BOTTOMLEFT", -2, -10)
-    local label = cb.Text or cb.text
-    if label and label.SetText then label:SetText("Fix the cursor by itself after every loading screen") end
-    cb:SetChecked(DB().auto)
-    cb:SetScript("OnClick", function(b) DB().auto = b:GetChecked() and true or false end)
+    local anchor = s
+    local function Check(key, text)
+      local cb = CreateFrame("CheckButton", nil, self, "InterfaceOptionsCheckButtonTemplate")
+      cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", anchor == s and -2 or 0, -8)
+      local label = cb.Text or cb.text
+      if label and label.SetText then label:SetText(text) end
+      cb:SetChecked(DB()[key])
+      cb:SetScript("OnClick", function(b) DB()[key] = b:GetChecked() and true or false end)
+      anchor = cb
+    end
+    Check("auto", "Fix the cursor by itself after every loading screen")
+    Check("cinematic", "Fix the cursor by itself after a cinematic or movie")
+    Check("watch", "Watch for a stuck cursor (camera turning with no mouse button held) and let go by itself")
+    Check("tell", "Say in chat when the watch fixed the cursor")
   end)
   OpenPanel = NeutzePantry.AddSubPage(panel)
 end
 
+local function OnOff(v) return v and "on" or "off" end
+
 SLASH_NEUTZECURSOR1 = "/cursor"
 SlashCmdList.NEUTZECURSOR = function(msg)
   msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-  if msg == "auto" then
-    local d = DB(); d.auto = not d.auto
-    print(PREFIX .. "fix after loading screens " .. (d.auto and "on" or "off") .. ".")
-  elseif msg == "options" and OpenPanel then
+  local d = DB()
+  local cmd, arg = msg:match("^(%S+)%s*(.-)$")
+  if cmd == "auto" or cmd == "cinematic" or cmd == "watch" or cmd == "tell" then
+    d[cmd] = not d[cmd]
+    print(PREFIX .. cmd .. " " .. OnOff(d[cmd]) .. ".")
+  elseif cmd == "delay" and tonumber(arg) then
+    d.watchDelay = math.max(0.2, math.min(10, tonumber(arg)))
+    print(PREFIX .. "the watch lets go after " .. d.watchDelay .. " s.")
+  elseif cmd == "options" and OpenPanel then
     OpenPanel()
-  elseif msg == "help" then
-    print(PREFIX .. "/cursor fixes the cursor now; /cursor auto switches the fix after loading screens ("
-      .. (DB().auto and "on" or "off") .. "). Key: Key Bindings > AddOns > Neutze's Cursor Fix.")
+  elseif cmd == "status" or cmd == "help" then
+    print(PREFIX .. "/cursor fixes the cursor now. Switches: /cursor auto (after loading screens, " .. OnOff(d.auto)
+      .. "), /cursor cinematic (" .. OnOff(d.cinematic) .. "), /cursor watch (stuck-cursor watch, " .. OnOff(d.watch)
+      .. ", lets go after " .. d.watchDelay .. " s; /cursor delay <s>), /cursor tell (" .. OnOff(d.tell)
+      .. "). Key: Key Bindings > AddOns > Neutze's Cursor Fix.")
   else
-    NeutzeCursor_Fix()
+    NeutzeCursor_Fix(false)
   end
 end
