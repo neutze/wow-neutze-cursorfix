@@ -13,16 +13,15 @@ BINDING_NAME_NEUTZECURSOR_FIX = "Fix cursor"
 local DEFAULTS = {
   auto = true,        -- fix after every loading screen
   cinematic = true,   -- fix after a cinematic or movie ends
-  watch = true,       -- let go of a stuck mouselook (camera turning with no button held)
+  watch = false,      -- let go of a stuck mouselook (camera turning with no button held)
   watchDelay = 1.0,   -- seconds a stuck mouselook may last before the watch lets go
-  tell = true,        -- say in chat when the watch had to fix the cursor
+  tell = false,       -- say in chat when the watch had to fix the cursor
 }
 
 local function DB()
   NeutzeCursorDB = NeutzeCursorDB or {}
   local db = NeutzeCursorDB
   for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
-  db.seen = db.seen or {}
   return db
 end
 
@@ -54,12 +53,7 @@ pcall(ev.RegisterEvent, ev, "STOP_MOVIE")
 ev:SetScript("OnEvent", function(_, event)
   local db = DB()
   if event == "PLAYER_LOGIN" then
-    -- Which characters load the add-on, and when last: lets us check "is it on for every character".
-    local name, realm
-    if UnitFullName then name, realm = UnitFullName("player") end
-    name = name or UnitName("player")
-    realm = realm or (GetRealmName and GetRealmName()) or "?"
-    db.seen[(name or "?") .. "-" .. realm] = date("%Y-%m-%d %H:%M")
+    db.seen = nil   -- 0.0.x kept a list of character names here; a public add-on stores none (review, 2026-11-30)
   elseif event == "PLAYER_ENTERING_WORLD" then
     if db.auto then C_Timer.After(0.5, function() NeutzeCursor_Fix(true) end) end
   elseif db.cinematic then
@@ -105,7 +99,7 @@ if NeutzePantry and NeutzePantry.AddSubPage then
     s:SetText("Brings a stuck or vanished mouse cursor back. Type /cursor, or set a key in Key Bindings > AddOns > Neutze's Cursor Fix (no key is set for you).")
     local anchor = s
     local function Check(key, text)
-      local cb = CreateFrame("CheckButton", nil, self, "InterfaceOptionsCheckButtonTemplate")
+      local cb = CreateFrame("CheckButton", nil, self, "UICheckButtonTemplate")
       cb:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", anchor == s and -2 or 0, -8)
       local label = cb.Text or cb.text
       if label and label.SetText then label:SetText(text) end
