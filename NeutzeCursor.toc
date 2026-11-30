@@ -9,5 +9,7 @@
 ## OptionalDeps: NeutzePantry
 ## X-Part-Of: Neutze's
 ## SavedVariables: NeutzeCursorDB
+## X-Website: https://github.com/neutze/wow-neutze-cursorfix
+## X-License: MIT
 
 NeutzeCursor.lua
