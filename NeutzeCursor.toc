@@ -1,7 +1,7 @@
 ## Interface: 16001, 11509
 ## Title: Neutze's Cursor Fix
 ## Notes: Brings back a stuck or vanished mouse cursor: a "Fix cursor" key in Key Bindings, and by itself after every loading screen. /cursor
-## Author: Johannes (written with Claude)
+## Author: neutze
 ## Version: 0.1.0
 ## IconTexture: Interface\AddOns\NeutzeCursor\icon
 ## Category: Neutze's

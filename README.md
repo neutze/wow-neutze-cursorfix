@@ -10,3 +10,7 @@ mouselook on, and off again one frame later.
 - `/cursor` fixes it right now, even when the game still thinks a mouse button is held. `/cursor status` shows every switch.
 
 Works on its own; it needs no other Neutze add-on.
+
+## Feedback and wishes
+
+Feedback, ideas and wishes are very welcome. Leave a comment on the add-on's CurseForge page or open an issue on GitHub; every one is read and helps make the next version better.
