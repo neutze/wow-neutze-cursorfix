@@ -1,6 +1,10 @@
 # Changelog
 
 ## v0.1.0 — 2026-11-30
+- The stuck-cursor watch and its chat line are off by default (`/cursor watch` switches it on).
+- No longer keeps a list of your character names in its saved settings.
+- Its checkboxes use the standard template.
+- For WoW Forever only: the TOC lists Interface 16001 (Classic Era's 11509 is gone).
 - Stuck-cursor watch: lets go when the camera turns with the mouse for a second while no button is held (`/cursor watch`, `/cursor delay`, `/cursor tell`).
 - `/cursor` and the key always run, even when the game still thinks a mouse button is held.
 - Also fixes the cursor after a cinematic or movie (`/cursor cinematic`); `/cursor status` lists every switch.
