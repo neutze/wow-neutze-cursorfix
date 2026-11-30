@@ -21,39 +21,37 @@ function NeutzeCursor_Fix()
   C_Timer.After(0, function() MouselookStop() end)
 end
 
--- The old way was a "cursorfix" macro on a key (P). This add-on replaces it, so that key is freed once: only while it
--- still runs that macro, never a key you bound to something else (Johannes, 2026-11-28).
-local function FreeOldKey()
-  if InCombatLockdown() or not GetBindingKey then return end
-  local keys = { GetBindingKey("MACRO cursorfix") }
-  if #keys == 0 then return end
-  for _, k in ipairs(keys) do SetBinding(k) end
-  local set = GetCurrentBindingSet and GetCurrentBindingSet() or 1
-  SaveBindings(set)
-  print(PREFIX .. "freed " .. table.concat(keys, ", ") .. " (it ran the old cursorfix macro). The fix now runs by itself.")
-end
-
--- The two old macros ("Cursor" set the key, "cursorfix" did the fix) are deleted once, out of combat
--- (Johannes, 2026-11-28: "clean up the macros then"). Their text is backed up.
-local function DeleteOldMacros()
-  if InCombatLockdown() then return end
-  local gone = {}
-  for _, name in ipairs({ "cursorfix", "Cursor" }) do
-    local i = GetMacroIndexByName(name)
-    while i and i > 0 do
-      DeleteMacro(i); gone[#gone + 1] = name
-      i = GetMacroIndexByName(name)
-    end
-  end
-  if #gone > 0 then print(PREFIX .. "deleted the old macros " .. table.concat(gone, ", ") .. ".") end
-end
+-- No clean-up of old macros or key bindings here: the one-time clean-up of the old "cursorfix" macro ran on one
+-- account only, and an add-on others install must never delete their macros or unbind their keys (review, 2026-11-29).
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
 ev:SetScript("OnEvent", function()
-  C_Timer.After(2, function() FreeOldKey(); DeleteOldMacros() end)
   if DB().auto then C_Timer.After(0.5, NeutzeCursor_Fix) end
 end)
+
+-- A page below "Neutze's" in the options when Neutze's Core is installed (Cursor Fix itself does not need it).
+local OpenPanel
+if NeutzePantry and NeutzePantry.AddSubPage then
+  local panel = CreateFrame("Frame")
+  panel.name = "Neutze's Cursor Fix"
+  panel:SetScript("OnShow", function(self)
+    if self.made then return end
+    self.made = true
+    local t = self:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    t:SetPoint("TOPLEFT", 16, -16); t:SetText("Neutze's Cursor Fix")
+    local s = self:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    s:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8); s:SetWidth(560); s:SetJustifyH("LEFT")
+    s:SetText("Brings a stuck or vanished mouse cursor back. Type /cursor, or set a key in Key Bindings > AddOns > Neutze's Cursor Fix (no key is set for you).")
+    local cb = CreateFrame("CheckButton", nil, self, "InterfaceOptionsCheckButtonTemplate")
+    cb:SetPoint("TOPLEFT", s, "BOTTOMLEFT", -2, -10)
+    local label = cb.Text or cb.text
+    if label and label.SetText then label:SetText("Fix the cursor by itself after every loading screen") end
+    cb:SetChecked(DB().auto)
+    cb:SetScript("OnClick", function(b) DB().auto = b:GetChecked() and true or false end)
+  end)
+  OpenPanel = NeutzePantry.AddSubPage(panel)
+end
 
 SLASH_NEUTZECURSOR1 = "/cursor"
 SlashCmdList.NEUTZECURSOR = function(msg)
@@ -61,6 +59,8 @@ SlashCmdList.NEUTZECURSOR = function(msg)
   if msg == "auto" then
     local d = DB(); d.auto = not d.auto
     print(PREFIX .. "fix after loading screens " .. (d.auto and "on" or "off") .. ".")
+  elseif msg == "options" and OpenPanel then
+    OpenPanel()
   elseif msg == "help" then
     print(PREFIX .. "/cursor fixes the cursor now; /cursor auto switches the fix after loading screens ("
       .. (DB().auto and "on" or "off") .. "). Key: Key Bindings > AddOns > Neutze's Cursor Fix.")

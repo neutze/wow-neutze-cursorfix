@@ -4,8 +4,9 @@
 ## Author: Johannes (written with Claude)
 ## Version: 0.1.0
 ## IconTexture: Interface\AddOns\NeutzeCursor\icon
-## Category: Miscellaneous
+## Category: Neutze's
 ## Group: NeutzePantry
+## OptionalDeps: NeutzePantry
 ## X-Part-Of: Neutze's
 ## SavedVariables: NeutzeCursorDB
 
