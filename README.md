@@ -13,4 +13,4 @@ Works on its own; it needs no other Neutze add-on.
 
 ## Feedback and wishes
 
-Feedback and wishes are welcome. Leave a comment on the add-on's CurseForge page or open an issue on GitHub. I read every one, and they decide what goes into the next version.
+Feedback and wishes are welcome. Leave a comment on the Neutze's Pantry page on CurseForge or open an issue on GitHub. I read every one, and they decide what goes into the next version.
