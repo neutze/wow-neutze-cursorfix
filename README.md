@@ -9,7 +9,9 @@ mouselook on, and off again one frame later.
 - **Stuck-cursor watch** (off by default, since it would also stop a key you hold for mouselook): when the camera keeps turning with the mouse for a second while no mouse button is held, it lets go by itself. `/cursor watch` switches it, `/cursor delay <seconds>` sets the wait, `/cursor tell` adds a chat line each time.
 - `/cursor` fixes it right now, even when the game still thinks a mouse button is held. `/cursor status` shows every switch.
 
-Works on its own; it needs no other Neutze add-on.
+Works on its own; it needs no other Neutze add-on. With Neutze's Core installed its switches also sit on an options page under Neutze's (`/cursor options`).
+
+Part of the Neutze add-ons for WoW Forever. They all come in one download, [Neutze's Pantry](https://github.com/neutze/wow-neutze-pantry) on CurseForge; switch off the ones you don't want in the AddOns list.
 
 ## Feedback and wishes
 
