@@ -5,10 +5,12 @@
 --  * Watch: when the game is turning the camera with the mouse but no mouse button is held (the cursor is stuck),
 --    it lets go by itself after a moment (on by default; /cursor watch to switch).
 --  * /cursor: fix it now.
+local _, ns = ...
+local L = ns.L
 local PREFIX = "|cff66ccffNeutze's Cursor Fix|r: "
 
 BINDING_HEADER_NEUTZECURSOR = "Neutze's Cursor Fix"
-BINDING_NAME_NEUTZECURSOR_FIX = "Fix cursor"
+BINDING_NAME_NEUTZECURSOR_FIX = L["Fix cursor"]
 
 local DEFAULTS = {
   auto = true,        -- fix after every loading screen
@@ -77,7 +79,7 @@ ev:SetScript("OnUpdate", function(_, dt)
     elseif now - stuckSince >= (tonumber(db.watchDelay) or 1) then
       stuckSince = nil
       MouselookStop()
-      if db.tell then print(PREFIX .. "the cursor was stuck; fixed it.") end
+      if db.tell then print(PREFIX .. L["the cursor was stuck; fixed it."]) end
     end
   else
     stuckSince = nil
@@ -96,7 +98,7 @@ if NeutzePantry and NeutzePantry.AddSubPage then
     t:SetPoint("TOPLEFT", 16, -16); t:SetText("Neutze's Cursor Fix")
     local s = self:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     s:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8); s:SetWidth(560); s:SetJustifyH("LEFT")
-    s:SetText("Brings a stuck or vanished mouse cursor back. Type /cursor, or set a key in Key Bindings > AddOns > Neutze's Cursor Fix (no key is set for you).")
+    s:SetText(L["Brings a stuck or vanished mouse cursor back. Type /cursor, or set a key in Key Bindings > AddOns > Neutze's Cursor Fix (no key is set for you)."])
     local anchor = s
     local function Check(key, text)
       local cb = CreateFrame("CheckButton", nil, self, "UICheckButtonTemplate")
@@ -107,15 +109,15 @@ if NeutzePantry and NeutzePantry.AddSubPage then
       cb:SetScript("OnClick", function(b) DB()[key] = b:GetChecked() and true or false end)
       anchor = cb
     end
-    Check("auto", "Fix the cursor by itself after every loading screen")
-    Check("cinematic", "Fix the cursor by itself after a cinematic or movie")
-    Check("watch", "Watch for a stuck cursor (camera turning with no mouse button held) and let go by itself")
-    Check("tell", "Say in chat when the watch fixed the cursor")
+    Check("auto", L["Fix the cursor by itself after every loading screen"])
+    Check("cinematic", L["Fix the cursor by itself after a cinematic or movie"])
+    Check("watch", L["Watch for a stuck cursor (camera turning with no mouse button held) and let go by itself"])
+    Check("tell", L["Say in chat when the watch fixed the cursor"])
   end)
   OpenPanel = NeutzePantry.AddSubPage(panel)
 end
 
-local function OnOff(v) return v and "on" or "off" end
+local function OnOff(v) return v and L["on"] or L["off"] end
 
 SLASH_NEUTZECURSOR1 = "/cursor"
 SlashCmdList.NEUTZECURSOR = function(msg)
@@ -124,17 +126,15 @@ SlashCmdList.NEUTZECURSOR = function(msg)
   local cmd, arg = msg:match("^(%S+)%s*(.-)$")
   if cmd == "auto" or cmd == "cinematic" or cmd == "watch" or cmd == "tell" then
     d[cmd] = not d[cmd]
-    print(PREFIX .. cmd .. " " .. OnOff(d[cmd]) .. ".")
+    print(PREFIX .. L["%s %s."]:format(cmd, OnOff(d[cmd])))
   elseif cmd == "delay" and tonumber(arg) then
     d.watchDelay = math.max(0.2, math.min(10, tonumber(arg)))
-    print(PREFIX .. "the watch lets go after " .. d.watchDelay .. " s.")
+    print(PREFIX .. L["the watch lets go after %s s."]:format(d.watchDelay))
   elseif cmd == "options" and OpenPanel then
     OpenPanel()
   elseif cmd == "status" or cmd == "help" then
-    print(PREFIX .. "/cursor fixes the cursor now. Switches: /cursor auto (after loading screens, " .. OnOff(d.auto)
-      .. "), /cursor cinematic (" .. OnOff(d.cinematic) .. "), /cursor watch (stuck-cursor watch, " .. OnOff(d.watch)
-      .. ", lets go after " .. d.watchDelay .. " s; /cursor delay <s>), /cursor tell (" .. OnOff(d.tell)
-      .. "). Key: Key Bindings > AddOns > Neutze's Cursor Fix.")
+    print(PREFIX .. L["/cursor fixes the cursor now. Switches: /cursor auto (after loading screens, %s), /cursor cinematic (%s), /cursor watch (stuck-cursor watch, %s, lets go after %s s; /cursor delay <s>), /cursor tell (%s). Key: Key Bindings > AddOns > Neutze's Cursor Fix."]:format(
+      OnOff(d.auto), OnOff(d.cinematic), OnOff(d.watch), d.watchDelay, OnOff(d.tell)))
   else
     NeutzeCursor_Fix(false)
   end

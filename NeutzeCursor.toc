@@ -2,7 +2,7 @@
 ## Title: Neutze's Cursor Fix
 ## Notes: Brings back a stuck or vanished mouse cursor: a "Fix cursor" key in Key Bindings, and by itself after every loading screen. /cursor
 ## Author: neutze
-## Version: 0.1.1
+## Version: 0.2.0
 ## IconTexture: Interface\AddOns\NeutzeCursor\icon
 ## Category: Neutze's
 ## Group: NeutzePantry
@@ -12,4 +12,5 @@
 ## X-Website: https://github.com/neutze/wow-neutze-cursorfix
 ## X-License: MIT
 
+Locales.lua
 NeutzeCursor.lua
