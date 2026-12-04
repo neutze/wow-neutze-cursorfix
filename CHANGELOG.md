@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fixed: the stuck-cursor watch missed a cursor stuck after switching away from the game while a mouse button was down (the game then still believes the button is held). With the watch on, such a camera turn now lets go after 20 seconds; `/cursor held <seconds>` changes that, `/cursor held 0` switches it off.
+
 ## v0.2.0 — 2026-12-01
 - New: menus, buttons and chat messages in German on a German client; every other language shows English. The texts sit in `Locales.lua`, so another language is one more block there.
 - Fixed: code comments cleaned up; nothing changes in the game.
